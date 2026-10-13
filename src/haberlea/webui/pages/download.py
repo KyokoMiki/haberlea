@@ -368,8 +368,8 @@ class DownloadPage:
                         f"{job.artist} - {job.name}" if job.artist else job.name
                     )
                     if not display_name:
-                        display_name = job.original_url[:50]
-                    ui.label(display_name).classes("font-medium truncate")
+                        display_name = job.original_url
+                    ui.label(display_name).classes("font-medium break-all")
 
                     finished = job.completed + job.failed + job.skipped
                     status_text = (
@@ -466,7 +466,7 @@ class DownloadPage:
             display = f"{track.artist} - {track.name}" if track.artist else track.name
             if not display:
                 display = track.task_id[:20]
-            ui.label(display).classes("text-sm flex-grow truncate")
+            ui.label(display).classes("text-sm flex-grow break-all")
 
             if track.message:
                 ui.label(track.message).classes("text-xs text-gray-500")
