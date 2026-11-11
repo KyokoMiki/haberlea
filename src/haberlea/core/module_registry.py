@@ -3,6 +3,8 @@
 import logging
 from typing import Any
 
+import anyio
+
 from haberlea.downloader.contexts import LoginContext
 from haberlea.downloader.results import ModuleWithAccount
 from haberlea.plugins.base import ModuleBase
@@ -58,6 +60,7 @@ class ModuleRegistry:
         self._session_manager = session_manager
         self.state = initial_state or RegistryState()
         self._auth_prompter: AuthPrompter = auth_prompter or CliAuthPrompter()
+        self._load_locks: dict[str, anyio.Lock] = {}
 
     def get_module_flags(self, name: str) -> ModuleFlags | None:
         """Returns the flags for the named module.
@@ -207,6 +210,20 @@ class ModuleRegistry:
         if cache_key in self.state.loaded_modules:
             return self.state.loaded_modules[cache_key]
 
+        lock = self._load_locks.setdefault(cache_key, anyio.Lock())
+        async with lock:
+            if cache_key in self.state.loaded_modules:
+                return self.state.loaded_modules[cache_key]
+            return await self._load_module_uncached(module, account_index, cache_key)
+
+    async def _load_module_uncached(
+        self, module: str, account_index: int, cache_key: str
+    ) -> ModuleBase:
+        """Instantiates, authenticates and caches a module.
+
+        Must be called while holding the load lock for *cache_key* so that
+        concurrent callers never build two instances of the same module.
+        """
         module_class = load_module(module)
         if not module_class:
             raise InvalidModuleError(module)
