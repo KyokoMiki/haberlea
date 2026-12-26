@@ -165,6 +165,8 @@ class BaseTagger(ABC):
 
         self.tagger["artist"] = track.artists
 
+        if track.tags.composer:
+            self.tagger["composer"] = track.tags.composer
         if track.tags.genres:
             self.tagger["genre"] = track.tags.genres
         if track.tags.copyright:
@@ -514,6 +516,7 @@ class M4ATagger(BaseTagger):
         tagger = EasyMP4(str(self.ctx.file_path))
 
         # Register custom keys
+        tagger.RegisterTextKey("composer", "\xa9wrt")
         tagger.RegisterTextKey("isrc", "----:com.apple.itunes:ISRC")
         tagger.RegisterTextKey("upc", "----:com.apple.itunes:UPC")
         if self.ctx.track_info.explicit is not None:

@@ -37,7 +37,7 @@ haberlea-webui = "haberlea.webui.main:main"
 [project.entry-points."haberlea.extensions"]
 
 [dependency-groups]
-dev = ["ruff"]
+dev = ["pytest", "ruff"]
 
 [tool.ruff]
 target-version = "py311"
